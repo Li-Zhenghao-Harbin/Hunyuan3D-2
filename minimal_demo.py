@@ -20,7 +20,7 @@ from hy3dgen.texgen import Hunyuan3DPaintPipeline
 
 model_path = 'tencent/Hunyuan3D-2'
 pipeline_shapegen = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(model_path)
-pipeline_texgen = Hunyuan3DPaintPipeline.from_pretrained(model_path)
+pipeline_texgen = Hunyuan3DPaintPipeline.from_pretrained(model_path, subfolder='hunyuan3d-paint-v2-0')
 
 image_path = 'assets/demo.png'
 image = Image.open(image_path).convert("RGBA")
