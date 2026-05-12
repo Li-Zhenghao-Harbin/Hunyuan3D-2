@@ -171,8 +171,14 @@ class VectsetVAE(nn.Module):
     def latents2mesh(self, latents: torch.FloatTensor, **kwargs):
         with synchronize_timer('Volume decoding'):
             grid_logits = self.volume_decoder(latents, self.geo_decoder, **kwargs)
+        logger.info(
+            'Volume decoding finished; grid shape=%s. Starting surface extraction '
+            '(default marching cubes runs on CPU and can take several minutes with no progress bar).',
+            tuple(grid_logits.shape),
+        )
         with synchronize_timer('Surface extraction'):
             outputs = self.surface_extractor(grid_logits, **kwargs)
+        logger.info('Surface extraction finished.')
         return outputs
 
     def enable_flashvdm_decoder(

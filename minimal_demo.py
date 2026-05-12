@@ -12,17 +12,34 @@
 # fine-tuning enabling code and other elements of the foregoing made publicly available
 # by Tencent in accordance with TENCENT HUNYUAN COMMUNITY LICENSE AGREEMENT.
 
+import os
+
 from PIL import Image
 
 from hy3dgen.rembg import BackgroundRemover
 from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
 from hy3dgen.texgen import Hunyuan3DPaintPipeline
 
-model_path = 'tencent/Hunyuan3D-2'
+model_root = os.environ.get('HY3DGEN_MODELS', '/home/admin/Hunyuan3D-2/models')
+model_path = os.path.join(model_root, 'tencent', 'Hunyuan3D-2')
+required_subdirs = [
+    'hunyuan3d-dit-v2-0',
+    'hunyuan3d-delight-v2-0',
+    'hunyuan3d-paint-v2-0',
+]
+missing_subdirs = [name for name in required_subdirs if not os.path.isdir(os.path.join(model_path, name))]
+if missing_subdirs:
+    raise FileNotFoundError(
+        f'Local model files are missing under {model_path}. Missing: {missing_subdirs}. '
+        'Please place all model folders locally; this demo is configured for offline loading.'
+    )
+
+# Keep the demo offline by default. Remove these lines if you want online fallback.
+os.environ.setdefault('HF_HUB_OFFLINE', '1')
 pipeline_shapegen = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(model_path)
 pipeline_texgen = Hunyuan3DPaintPipeline.from_pretrained(model_path, subfolder='hunyuan3d-paint-v2-0')
 
-image_path = 'assets/demo.png'
+image_path = 'assets/demo1.png'
 image = Image.open(image_path).convert("RGBA")
 if image.mode == 'RGB':
     rembg = BackgroundRemover()
